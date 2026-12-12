@@ -1,105 +1,406 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Influx Lighters — Collector lighters. Coming soon.</title>
-  <meta name="description" content="Influx Lighters is a new US brand of high-end collector lighters. Get first access to drops and Whatnot auctions.">
-  <meta name="theme-color" content="#0b0b0c">
-  <meta name="color-scheme" content="dark">
-  <link rel="canonical" href="https://influxlighters.com/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Influx Lighters coming soon</title>
+<meta name="claude:search" content="Coming-soon page for Influx Lighters, a collector lighter brand. It opens with a short animation: a jet nozzle sparks, a blue flame lights, and a ring of fire opens onto the INFLUX wordmark over slow-burning fire with the words Coming soon. Dark, single-screen landing page, splash page or holding page.">
+<meta name="description" content="Influx Lighters. Collector lighters, built for everyday use. Coming soon.">
+<meta name="theme-color" content="#0b0a09">
+<link rel="canonical" href="https://influxlighters.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Influx Lighters">
+<meta property="og:title" content="Influx Lighters coming soon">
+<meta property="og:description" content="Influx Lighters. Collector lighters, built for everyday use. Coming soon.">
+<meta property="og:url" content="https://influxlighters.com/">
+<meta property="og:image" content="https://influxlighters.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="INFLUX wordmark with a small amber flame on a near-black background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Influx Lighters coming soon">
+<meta name="twitter:description" content="Influx Lighters. Collector lighters, built for everyday use. Coming soon.">
+<meta name="twitter:image" content="https://influxlighters.com/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&display=swap" rel="stylesheet">
+<script>(function(){try{var m=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(!m){document.documentElement.className="intro";}}catch(e){}})();</script>
+<style>
+/* Layout idea: one dark screen. Fire is the only image; the wordmark sits dead centre on it, everything else whispers. */
+:root {
+  color-scheme: dark;
+  --forge: #0b0a09;   /* page black, slightly warm */
+  --soot: #1a1714;    /* raised black */
+  --bone: #efe7da;    /* wordmark and text */
+  --brass: #b08d4a;   /* hairline accent */
+  --ember: #ff6a1a;   /* glow */
+  --ash: #8f867a;     /* quiet text */
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--forge);
+  color: var(--bone);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+/* Shown as-is when WebGL is missing: a still, low fire glow. */
+.stage {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 108%, rgba(255,106,26,.55) 0%, rgba(160,34,4,.32) 34%, rgba(11,10,9,0) 68%),
+    var(--forge);
+}
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+main {
+  position: relative; z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.lockup {
+  grid-row: 2;
+  display: grid; justify-items: center; gap: clamp(18px, 3.2vh, 30px);
+  position: relative;
+}
+/* soft shade so the wordmark holds against the fire */
+.lockup::before {
+  content: ""; position: absolute; inset: -70% -30%;
+  background: radial-gradient(closest-side, rgba(8,7,6,.62), rgba(8,7,6,0));
+  z-index: -1; pointer-events: none;
+}
+.mark { width: min(74vw, 560px); line-height: 0; }
+.mark svg { width: 100%; height: auto; display: block; fill: var(--bone);
+  filter: drop-shadow(0 0 26px rgba(255,106,26,.34)) drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.rule { width: 56px; height: 1px; background: var(--brass); }
+.soon {
+  font-stretch: 125%; font-weight: 500;
+  font-size: clamp(12px, 1.9vw, 15px);
+  letter-spacing: .62em; text-indent: .62em; /* text-indent re-centres the tracked line */
+  text-transform: uppercase;
+}
+.foot {
+  grid-row: 3; align-self: end;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--bone); opacity: .78; text-align: center;
+  text-shadow: 0 1px 10px rgba(0,0,0,.9);
+}
+main::after {            /* keeps the footer line readable over the brightest fire */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+  background: linear-gradient(to top, rgba(0,0,0,.5), rgba(0,0,0,0)); z-index: -1; pointer-events: none;
+}
+@media (max-width: 520px) {
+  .foot { flex-direction: column; align-items: center; gap: 8px; }
+}
+.foot span + span::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--brass); vertical-align: middle; margin-right: 18px; }
+.skip {
+  position: fixed; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 2;
+  font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--ash); background: none; border: 0; padding: 10px; cursor: pointer;
+  transition: opacity .4s;
+}
+.skip:hover { color: var(--bone); }
+.skip:focus-visible, a:focus-visible { outline: 1px solid var(--brass); outline-offset: 3px; }
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Influx Lighters">
-  <meta property="og:title" content="Influx Lighters — Collector lighters. Coming soon.">
-  <meta property="og:description" content="A new US brand of high-end collector lighters. Get first access to drops and Whatnot auctions.">
-  <meta property="og:url" content="https://influxlighters.com/">
-  <meta property="og:image" content="https://influxlighters.com/og-image.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="INFLUX wordmark with a small amber flame on a near-black background">
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Influx Lighters — Collector lighters. Coming soon.">
-  <meta name="twitter:description" content="A new US brand of high-end collector lighters. Get first access to drops and Whatnot auctions.">
-  <meta name="twitter:image" content="https://influxlighters.com/og-image.png">
-  <meta name="twitter:image:alt" content="INFLUX wordmark with a small amber flame on a near-black background">
-
-  <!-- Icons -->
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
-  <link rel="apple-touch-icon" href="icon-512.png">
-
-  <link rel="stylesheet" href="styles.css">
+/* Intro choreography. Only applied when script and WebGL are running. */
+.intro .mark, .intro .rule, .intro .soon, .intro .foot, .intro .lockup::before, .intro main::after { opacity: 0; }
+.intro .mark { transform: scale(1.06); filter: blur(10px); }
+.live .mark, .live .rule, .live .soon, .live .foot, .live .lockup::before {
+  transition: opacity 1.1s ease, transform 1.6s cubic-bezier(.2,.7,.2,1), filter 1.1s ease; }
+.live .rule { transition-delay: .35s; }
+.live .soon { transition-delay: .55s; }
+.live .foot { transition-delay: .9s; }
+html:not(.intro) .skip { opacity: 0; pointer-events: none; }
+@media (max-width: 520px) {
+  .foot span + span::before { display: none; }
+}
+</style>
 </head>
 <body>
-  <div class="ember" aria-hidden="true"></div>
+<div class="stage" aria-hidden="true"><canvas id="fire"></canvas></div>
 
-  <main class="page">
-    <header class="brand">
-      <svg class="brand__mark" viewBox="0 0 36 52" width="22" height="32" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="mark-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffb347"/>
-            <stop offset="1" stop-color="#ff7a1a"/>
-          </linearGradient>
-        </defs>
-        <path fill="url(#mark-grad)" d="M18 1C26 13 36 21 36 33A18 18 0 0 1 0 33C0 21 10 13 18 1Z"/>
-        <path fill="#0b0b0c" opacity=".55" d="M18 23C22 29 26 31 26 37A8 8 0 0 1 10 37C10 31 14 29 18 23Z"/>
+<main>
+  <div class="lockup">
+    <h1 class="mark">
+      <svg viewBox="0 0 411 60" role="img" aria-label="Influx">
+        <!-- I -->
+        <rect x="0" y="0" width="13" height="60"/>
+        <!-- N -->
+        <rect x="33" y="0" width="13" height="60"/>
+        <rect x="84" y="0" width="13" height="60"/>
+        <polygon points="33,0 50,0 97,60 80,60"/>
+        <!-- F -->
+        <rect x="117" y="0" width="13" height="60"/>
+        <rect x="117" y="0" width="54" height="12"/>
+        <rect x="117" y="25" width="44" height="12"/>
+        <!-- L -->
+        <rect x="191" y="0" width="13" height="60"/>
+        <rect x="191" y="48" width="52" height="12"/>
+        <!-- U -->
+        <path d="M263 0h13v29a18 18 0 0 0 36 0V0h13v29a31 31 0 0 1-62 0z"/>
+        <!-- X -->
+        <polygon points="345,0 362,0 411,60 394,60"/>
+        <polygon points="394,0 411,0 362,60 345,60"/>
       </svg>
-      <p class="brand__wordmark">INFLUX</p>
-    </header>
+    </h1>
+    <div class="rule" aria-hidden="true"></div>
+    <p class="soon">Coming soon</p>
+  </div>
+  <p class="foot"><span>Collector lighters</span><span>influxlighters.com</span></p>
+</main>
 
-    <section class="hero">
-      <h1 class="hero__headline">Collector lighters. Coming&nbsp;soon.</h1>
-      <p class="hero__sub">Each lighter ships in its own branded leather box.</p>
-    </section>
+<button class="skip" id="skip" type="button">Skip intro</button>
 
-    <section class="signup" id="signup">
-      <form id="signup-form" class="form" novalidate>
-        <label for="email" class="form__label">Get first access to drops and Whatnot auctions</label>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 u_res;
+uniform float u_T;    // seconds into the intro (large = intro over)
+uniform float u_t;    // free-running seconds, drives the fire
 
-        <div class="form__row">
-          <input
-            id="email"
-            class="form__input"
-            name="email"
-            type="email"
-            inputmode="email"
-            autocomplete="email"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder="you@example.com"
-            required
-            aria-describedby="form-message"
-          >
-          <button type="submit" id="submit-btn" class="button">Notify me</button>
-        </div>
+float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.0-2.0*f);
+  float a = hash(i), b = hash(i+vec2(1.,0.)), c = hash(i+vec2(0.,1.)), d = hash(i+vec2(1.,1.));
+  return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.5;
+  mat2 m = mat2(0.8,-0.6,0.6,0.8);
+  for(int i=0;i<5;i++){ v += a*noise(p); p = m*p*2.02 + 11.7; a *= 0.5; }
+  return v;
+}
+vec3 ramp(float x){            // black, deep red, orange, yellow, white-hot
+  x = clamp(x, 0.0, 1.0);
+  vec3 c = mix(vec3(0.0), vec3(0.42,0.03,0.0), smoothstep(0.0,0.28,x));
+  c = mix(c, vec3(0.98,0.34,0.03), smoothstep(0.22,0.58,x));
+  c = mix(c, vec3(1.0,0.78,0.32), smoothstep(0.52,0.86,x));
+  c = mix(c, vec3(1.0,0.97,0.88), smoothstep(0.84,1.0,x));
+  return c;
+}
+float embers(vec2 p, float t){
+  float s = 0.0;
+  for(int i=0;i<3;i++){
+    float fi = float(i);
+    float sc = 7.0 + fi*5.0;
+    vec2 uv = p*sc; uv.y -= t*(0.55+fi*0.22); uv.x += sin(t*0.4+fi*2.0+uv.y*0.35)*0.35;
+    vec2 id = floor(uv); vec2 g = fract(uv)-0.5;
+    float r = hash(id+fi*17.0);
+    vec2 o = vec2(hash(id+3.1)-0.5, hash(id+7.7)-0.5)*0.7;
+    float d = length(g-o);
+    float on = step(0.82, r);
+    float tw = 0.6+0.4*sin(t*5.0+r*40.0);
+    s += on*tw*smoothstep(0.07,0.0,d);
+  }
+  return s;
+}
+// the resting scene: slow fire along the bottom
+vec3 scene(vec2 p, float t){
+  float h = p.y + 0.5;
+  float k = u_res.y > u_res.x ? 1.55 : 1.0;          // finer flames on a tall phone screen
+  vec2 q = vec2(p.x*2.1*k, p.y*1.5*k - t*0.5);
+  float w = fbm(q*1.6 + vec2(t*0.12, 0.0));
+  float n = fbm(q + vec2(w*0.55, -w*0.2));
+  float f = max(n*1.3 - h*1.2 + 0.10, 0.0);
+  f = f/(1.0 + 0.42*f);                              // rolls off below white-hot
+  vec3 col = ramp(pow(f, 1.3));
+  float e = embers(p, t) * smoothstep(1.05, 0.15, h) * smoothstep(-0.02, 0.2, h);
+  col += vec3(1.0,0.55,0.18)*e*0.9;
+  col += vec3(0.10,0.02,0.0)*smoothstep(0.9,0.0,h)*0.5;   // heat haze
+  return col;
+}
 
-        <!-- Honeypot: hidden from humans, bots tend to fill it. -->
-        <div class="hp" aria-hidden="true">
-          <label for="website">Website</label>
-          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
+void main(){
+  vec2 p = (gl_FragCoord.xy - 0.5*u_res)/u_res.y;   // y from -0.5 to 0.5
+  float T = u_T, t = u_t;
+  vec3 col = vec3(0.0);
 
-        <p id="form-message" class="form__message" role="status" aria-live="polite"></p>
-      </form>
+  vec3 bg = scene(p, t);
 
-      <div id="success" class="success" hidden tabindex="-1" aria-live="polite">
-        <svg class="success__mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-          <path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5"/>
-        </svg>
-        <p class="success__text">You're on the list. We'll be in touch before the first drop.</p>
-      </div>
-    </section>
-  </main>
+  if (T < 6.0) {
+    // ---------- intro: nozzle, spark, jet ----------
+    vec2 n0 = vec2(0.0, -0.17);          // nozzle mouth
+    float tw = 0.020;                    // tube half width
+    vec3 intro = vec3(0.0);
 
-  <footer class="footer">
-    <p>© 2026 Influx Lighters · General ATMs LLC, New York</p>
-  </footer>
+    float Ti = 1.45;                     // ignition
+    float g = smoothstep(Ti, Ti+0.16, T);
+    float b = smoothstep(2.95, 4.25, T); // the opening
+    float jetOn = g*(1.0 - smoothstep(0.0, 0.28, b));
 
-  <script src="script.js" defer></script>
+    // tube
+    float appear = smoothstep(0.1, 0.9, T);
+    float below = n0.y - p.y;
+    float collar = step(0.012, below)*step(below, 0.034);
+    float hw = tw*(1.0 + 0.42*collar);
+    float body = smoothstep(0.26, 0.30, below);        // wider lighter head further down
+    hw = mix(hw, tw*3.4, body);
+    float inside = smoothstep(hw, hw-0.0025, abs(p.x)) * step(0.0, below);
+    float cyl = sqrt(max(0.0, 1.0 - pow(p.x/hw, 2.0)));
+    vec3 metal = vec3(0.035,0.037,0.042) + vec3(0.30,0.31,0.34)*pow(cyl, 6.0)*0.55
+               + vec3(0.10,0.105,0.12)*smoothstep(0.75,0.2,abs(p.x/hw + 0.55));
+    metal *= 0.75 + 0.25*collar;
+    float rimDark = smoothstep(0.006, 0.0, below)*smoothstep(tw*0.62, tw*0.5, abs(p.x));
+    metal *= 1.0 - 0.85*rimDark;                         // the hole
+    metal += jetOn*vec3(0.16,0.34,1.0)*exp(-below*11.0)*(0.25+0.75*cyl)*0.9;   // lit by the jet
+    metal *= smoothstep(0.52, 0.2, below);               // falls into shadow
+    intro += metal*inside*appear;
+
+    // sparks: one miss, one catch
+    vec2 sp = p - (n0 + vec2(0.0, 0.006));
+    float r = length(sp), ang = atan(sp.y, sp.x);
+    for(int i=0;i<2;i++){
+      float Ts = i==0 ? 0.92 : Ti-0.03;
+      float env = exp(-(T-Ts)*16.0)*step(Ts, T);
+      float streak = pow(noise(vec2(ang*7.0 + float(i)*9.0, 2.0 + float(i)*5.0)), 5.0);
+      float up = smoothstep(-0.4, 0.5, sp.y/(r+1e-4));
+      intro += vec3(1.0,0.74,0.38)*env*(exp(-r*60.0)*1.8 + streak*exp(-r*22.0)*3.0*up);
+    }
+
+    // jet flame
+    float L = 0.34*g*(1.0 + 0.025*sin(T*37.0) + 0.018*sin(T*91.0)) + 0.10*smoothstep(0.0,0.3,b);
+    vec2 q = p - n0;
+    float y = q.y/max(L, 1e-3);
+    if (y > 0.0 && y < 1.0 && jetOn > 0.001) {
+      float wj = (0.029 + 0.05*smoothstep(0.0,0.3,b)) * pow(1.0-y, 0.62) * (0.62+0.38*smoothstep(0.0,0.10,y));
+      float qx = q.x + (noise(vec2(y*5.0 - T*9.0, 3.1))-0.5)*0.016*y;
+      float d = abs(qx)/wj;
+      float outer = smoothstep(1.0, 0.15, d);
+      float core = smoothstep(0.5, 0.0, d)*smoothstep(0.62, 0.05, y);
+      vec3 cool = vec3(0.07,0.24,1.0)*outer*1.35 + vec3(0.55,0.82,1.0)*core*1.25;
+      vec3 warm = vec3(1.0,0.42,0.05)*outer*1.3 + vec3(1.0,0.9,0.6)*core*1.2;
+      intro += mix(cool, warm, smoothstep(0.0,0.22,b))*jetOn;
+    }
+    float halo = exp(-length((q - vec2(0.0, L*0.4))*vec2(1.0, 0.42))*9.0);
+    intro += mix(vec3(0.03,0.09,0.42), vec3(0.5,0.16,0.02), smoothstep(0.0,0.22,b))*halo*jetOn*1.2;
+
+    // ---------- the opening: a ring of fire widens from the flame ----------
+    vec2 c = n0 + vec2(0.0, 0.14);
+    float rr = length((p - c)*vec2(1.0, 0.92));
+    float e = (fbm(p*4.2 + vec2(0.0, -T*1.4)) - 0.5)*0.34*b;
+    rr += e;
+    float R = b*b*(3.0-2.0*b)*1.75;
+    float open = smoothstep(R, R-0.05, rr)*step(0.001, b);
+    float bandW = 0.035 + 0.11*b;
+    float band = exp(-pow((rr-R)/bandW, 2.0))*step(0.001, b)*(1.0 - smoothstep(0.8, 1.0, b));
+    vec3 hot = mix(vec3(1.0,0.46,0.07), vec3(1.0,0.84,0.45), smoothstep(R, 0.0, rr));
+    vec3 inner = bg + hot*(1.0 - smoothstep(0.10, 0.66, b));
+    col = mix(intro, inner, open);
+    col += ramp(0.55 + 0.45*band)*band*1.15;
+  } else {
+    col = bg;
+  }
+
+  col *= 1.0 - 0.42*dot(p*vec2(0.8,1.0), p*vec2(0.8,1.0));   // vignette
+  col = min(col, vec3(1.0));
+  col += (hash(gl_FragCoord.xy + fract(t))-0.5)/255.0;        // dither
+  gl_FragColor = vec4(max(col, 0.0), 1.0);
+}
+</script>
+
+<script>
+(function () {
+  var canvas = document.getElementById('fire');
+  var skipBtn = document.getElementById('skip');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var INTRO_END = 6.0, OPEN_AT = 2.95, REVEAL_AT = 3.75;
+
+  var gl = null;
+  try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) {}
+  var root = document.documentElement;
+  if (!gl) { canvas.style.display = 'none'; root.className = ''; return; }   // still fallback stays, text is already visible
+
+  function compile(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { throw new Error(gl.getShaderInfoLog(s)); }
+    return s;
+  }
+  var prog;
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { throw new Error(gl.getProgramInfoLog(prog)); }
+  } catch (err) { canvas.style.display = 'none'; root.className = ''; if (window.console) { console.warn(err); } return; }
+
+  gl.useProgram(prog);
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uRes = gl.getUniformLocation(prog, 'u_res');
+  var uT = gl.getUniformLocation(prog, 'u_T');
+  var ut = gl.getUniformLocation(prog, 'u_t');
+
+  function resize() {
+    var dpr = window.devicePixelRatio || 1;
+    var scale = Math.max(0.75, Math.min(1.25, dpr * 0.6));
+    var w = Math.max(2, Math.round(canvas.clientWidth * scale));
+    var h = Math.max(2, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(uRes, w, h);
+  }
+  window.addEventListener('resize', function () { resize(); if (reduce) { draw(INTRO_END + 1, 12); } });
+
+  function draw(T, t) {
+    gl.uniform1f(uT, T);
+    gl.uniform1f(ut, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  resize();
+
+  if (reduce) {            // no intro, one still frame of the fire
+    root.className = '';
+    draw(INTRO_END + 1, 12);
+    return;
+  }
+
+  root.className = 'intro';
+  var start = performance.now();
+  var offset = 0;          // seconds added by a skip
+  var revealed = false;
+
+  function reveal() { if (!revealed) { revealed = true; root.className = 'live'; } }
+  function skip() {
+    var T = (performance.now() - start) / 1000 + offset;
+    if (T < OPEN_AT) { offset += OPEN_AT - T; }
+  }
+  skipBtn.addEventListener('click', function (ev) { ev.stopPropagation(); skip(); });
+  document.addEventListener('pointerdown', skip);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape') { skip(); } });
+
+  // test and tooling hook: jump the intro clock
+  window.influxSeek = function (sec) { offset += sec - ((performance.now() - start) / 1000 + offset); };
+
+  setTimeout(reveal, 5200);   // text shows even if frames never run
+  var raf = 0;
+  function frame(now) {
+    var t = (now - start) / 1000;
+    var T = t + offset;
+    if (T >= REVEAL_AT) { reveal(); }
+    draw(Math.min(T, INTRO_END + 1), t + offset);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf) { raf = requestAnimationFrame(frame); }
+  });
+})();
+</script>
 </body>
 </html>
