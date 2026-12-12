@@ -123,6 +123,49 @@ html:not(.intro) .skip { opacity: 0; pointer-events: none; }
 @media (max-width: 520px) {
   .foot span + span::before { display: none; }
 }
+
+/* Email signup, added under "Coming soon" (Dec 12, 2026). Matches the page palette and type. */
+.signup { width: min(86vw, 420px); display: grid; justify-items: center; gap: 14px; margin-top: clamp(6px, 1.6vh, 14px); }
+.signup-label {
+  font-stretch: 125%; font-weight: 500; font-size: 11px;
+  letter-spacing: .3em; text-indent: .3em; text-transform: uppercase;
+  color: var(--bone); opacity: .82; text-align: center; text-shadow: 0 1px 10px rgba(0,0,0,.9);
+}
+.signup-row { width: 100%; display: flex; gap: 10px; }
+.signup input[type="email"] {
+  flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 16px;
+  font: inherit; font-size: 15px; color: var(--bone);
+  background: rgba(11,10,9,.55); border: 1px solid rgba(176,141,74,.55); border-radius: 2px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: border-color .2s, box-shadow .2s;
+}
+.signup input[type="email"]::placeholder { color: var(--ash); }
+.signup input[type="email"]:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass), 0 0 18px rgba(255,106,26,.22); }
+.signup input[aria-invalid="true"] { border-color: #d9603a; }
+.signup button {
+  flex: 0 0 auto; height: 46px; padding: 0 22px; cursor: pointer;
+  font: inherit; font-stretch: 125%; font-weight: 500; font-size: 11px;
+  letter-spacing: .26em; text-indent: .26em; text-transform: uppercase;
+  color: var(--bone); background: rgba(176,141,74,.16); border: 1px solid var(--brass); border-radius: 2px;
+  transition: background .2s, color .2s;
+}
+.signup button:hover { background: var(--brass); color: var(--forge); }
+.signup button:focus-visible { outline: 1px solid var(--bone); outline-offset: 3px; }
+.signup button[disabled] { opacity: .6; cursor: default; }
+.signup-hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.signup-msg { min-height: 1.3em; font-size: 12px; letter-spacing: .06em; color: var(--bone); text-align: center; text-shadow: 0 1px 10px rgba(0,0,0,.9); }
+.signup-msg.is-error { color: #f0a184; }
+.signup-done { font-stretch: 125%; font-weight: 500; font-size: 12px; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: var(--bone); text-align: center; text-shadow: 0 1px 10px rgba(0,0,0,.9); }
+.signup-done:focus { outline: none; }
+.signup-done[hidden], .signup form[hidden] { display: none; }
+@media (max-width: 520px) {
+  .signup-row { flex-direction: column; }
+  .signup button { width: 100%; }
+  .signup-label { letter-spacing: .22em; text-indent: .22em; }
+}
+.intro .signup { opacity: 0; }
+.intro .signup * { pointer-events: none; }
+.live .signup { transition: opacity 1.1s ease; transition-delay: .75s; }
 </style>
 </head>
 <body>
@@ -154,6 +197,18 @@ html:not(.intro) .skip { opacity: 0; pointer-events: none; }
     </h1>
     <div class="rule" aria-hidden="true"></div>
     <p class="soon">Coming soon</p>
+    <div class="signup" id="signup">
+      <form class="signup-form" id="signup-form" novalidate>
+        <label class="signup-label" for="signup-email">Get first access to drops and Whatnot auctions</label>
+        <div class="signup-row">
+          <input type="email" id="signup-email" name="email" placeholder="Email address" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="signup-msg">
+          <button type="submit" id="signup-btn">Notify me</button>
+        </div>
+        <div class="signup-hp" aria-hidden="true"><label for="signup-website">Leave this empty</label><input type="text" id="signup-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="signup-msg" id="signup-msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="signup-done" id="signup-done" tabindex="-1" hidden>You're on the list.</p>
+    </div>
   </div>
   <p class="foot"><span>Collector lighters</span><span>influxlighters.com</span></p>
 </main>
@@ -399,6 +454,71 @@ void main(){
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
     else if (!raf) { raf = requestAnimationFrame(frame); }
+  });
+})();
+</script>
+
+<script>
+/* Email signup: posts JSON to the Google Apps Script web app, which appends a row to the signups sheet. */
+(function () {
+  "use strict";
+  var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbythCIz8Nts3vZ2-lscGnaeQV9etGYkPG7bjPNa7i3uTA0YGs6y_5-3FiZAokOs8m4sSA/exec";
+  var form = document.getElementById("signup-form");
+  if (!form) return;
+  var input = document.getElementById("signup-email");
+  var button = document.getElementById("signup-btn");
+  var msg = document.getElementById("signup-msg");
+  var honeypot = document.getElementById("signup-website");
+  var done = document.getElementById("signup-done");
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var busy = false;
+
+  function setError(t) { msg.textContent = t; msg.classList.add("is-error"); input.setAttribute("aria-invalid", "true"); }
+  function clearError() { msg.textContent = ""; msg.classList.remove("is-error"); input.removeAttribute("aria-invalid"); }
+  function setBusy(b) { busy = b; button.disabled = b; input.readOnly = b; button.textContent = b ? "Sending\u2026" : "Notify me"; }
+  function showDone() { form.hidden = true; done.hidden = false; try { done.focus({ preventScroll: true }); } catch (e) {} }
+
+  input.addEventListener("input", function () { if (msg.classList.contains("is-error")) clearError(); });
+  // Keep typing and keys inside the form from triggering the intro skip handler.
+  form.addEventListener("keydown", function (e) { e.stopPropagation(); });
+  form.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var email = String(input.value || "").trim().toLowerCase();
+    // Honeypot filled: pretend it worked, send nothing.
+    if (honeypot && honeypot.value) { showDone(); return; }
+    if (!email) { setError("Please enter your email address."); input.focus(); return; }
+    if (!EMAIL_RE.test(email) || email.length > 254) { setError("That email doesn't look right. Please check it and try again."); input.focus(); return; }
+    clearError();
+    input.value = email;
+    setBusy(true);
+    var payload = {
+      email: email,
+      source: "influxlighters.com",
+      userAgent: (navigator.userAgent || "").slice(0, 300),
+      website: honeypot ? honeypot.value : "",
+      ts: new Date().toISOString()
+    };
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    // Apps Script does not answer CORS preflight: send text/plain with no-cors. The reply is opaque,
+    // so a completed send counts as success; only network errors or timeouts fail.
+    fetch(FORM_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function () {
+      if (timer) clearTimeout(timer);
+      showDone();
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      setBusy(false);
+      setError("Something went wrong. Please try again.");
+    });
   });
 })();
 </script>
