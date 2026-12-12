@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Influx Lighters — Collector lighters. Coming soon.</title>
+  <meta name="description" content="Influx Lighters is a new US brand of high-end collector lighters. Get first access to drops and Whatnot auctions.">
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://influxlighters.com/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Influx Lighters">
+  <meta property="og:title" content="Influx Lighters — Collector lighters. Coming soon.">
+  <meta property="og:description" content="A new US brand of high-end collector lighters. Get first access to drops and Whatnot auctions.">
+  <meta property="og:url" content="https://influxlighters.com/">
+  <meta property="og:image" content="https://influxlighters.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="INFLUX wordmark with a small amber flame on a near-black background">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Influx Lighters — Collector lighters. Coming soon.">
+  <meta name="twitter:description" content="A new US brand of high-end collector lighters. Get first access to drops and Whatnot auctions.">
+  <meta name="twitter:image" content="https://influxlighters.com/og-image.png">
+  <meta name="twitter:image:alt" content="INFLUX wordmark with a small amber flame on a near-black background">
+
+  <!-- Icons -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="icon-512.png">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ember" aria-hidden="true"></div>
+
+  <main class="page">
+    <header class="brand">
+      <svg class="brand__mark" viewBox="0 0 36 52" width="22" height="32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="mark-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffb347"/>
+            <stop offset="1" stop-color="#ff7a1a"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#mark-grad)" d="M18 1C26 13 36 21 36 33A18 18 0 0 1 0 33C0 21 10 13 18 1Z"/>
+        <path fill="#0b0b0c" opacity=".55" d="M18 23C22 29 26 31 26 37A8 8 0 0 1 10 37C10 31 14 29 18 23Z"/>
+      </svg>
+      <p class="brand__wordmark">INFLUX</p>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero__headline">Collector lighters. Coming&nbsp;soon.</h1>
+      <p class="hero__sub">Each lighter ships in its own branded leather box.</p>
+    </section>
+
+    <section class="signup" id="signup">
+      <form id="signup-form" class="form" novalidate>
+        <label for="email" class="form__label">Get first access to drops and Whatnot auctions</label>
+
+        <div class="form__row">
+          <input
+            id="email"
+            class="form__input"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="you@example.com"
+            required
+            aria-describedby="form-message"
+          >
+          <button type="submit" id="submit-btn" class="button">Notify me</button>
+        </div>
+
+        <!-- Honeypot: hidden from humans, bots tend to fill it. -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <p id="form-message" class="form__message" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="success" class="success" hidden tabindex="-1" aria-live="polite">
+        <svg class="success__mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5"/>
+        </svg>
+        <p class="success__text">You're on the list. We'll be in touch before the first drop.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Influx Lighters · General ATMs LLC, New York</p>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
